@@ -1,15 +1,5 @@
-import React, { useState, useEffect } from "react";
-
-/**
- * Todo List App with Groups
- * - Groups: an array of { id, name, tasks: [{ id, text, done }] }
- * - Features included: add task (per group), delete task, toggle complete
- * - Persists to localStorage under key "todo_groups_v1"
- *
- * Usage:
- * 1. Save as App.jsx
- * 2. In index.js: import App from "./App"; ReactDOM.render(<App />, root)
- */
+import React, { useState, useEffect, useRef } from "react";
+import "./App.css";
 
 const STORAGE_KEY = "todo_groups_v1";
 
@@ -45,8 +35,15 @@ export default function App() {
     }
   });
 
-  // Temporary controlled inputs for adding tasks per group
-  const [newTaskText, setNewTaskText] = useState({}); // { [groupId]: text }
+  const [newTaskText, setNewTaskText] = useState("");
+  // NEW STATE: Stores the ID of the group for which the dialog is open (or null/empty)
+  const [groupToAddTaskId, setGroupToAddTaskId] = useState(null); 
+
+  // Find the group object currently being added to
+  const currentGroup = groups.find(g => g.id === groupToAddTaskId);
+  
+  // Ref for focusing the input when the dialog opens
+  const inputRef = useRef(null); 
 
   useEffect(() => {
     try {
@@ -55,14 +52,29 @@ export default function App() {
       console.warn("Failed to save todos:", e);
     }
   }, [groups]);
+  
+  // Use a second useEffect to focus the input when the modal is active
+  useEffect(() => {
+    if (groupToAddTaskId && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [groupToAddTaskId]);
 
-  // Add a new task to a group
-  function addTask(groupId) {
-    const text = (newTaskText[groupId] || "").trim();
-    if (!text) return;
+
+  function addTask() {
+    // We get the groupId from the state that tracks the open dialog
+    if (!groupToAddTaskId) return; 
+    
+    const text = newTaskText.trim();
+    if (!text) {
+      // If no text, just close the dialog
+      cancelAdding(); 
+      return;
+    }
+    
     setGroups((prev) =>
       prev.map((g) =>
-        g.id === groupId
+        g.id === groupToAddTaskId
           ? {
               ...g,
               tasks: [...g.tasks, { id: generateId("t_"), text, done: false }],
@@ -70,10 +82,10 @@ export default function App() {
           : g
       )
     );
-    setNewTaskText((prev) => ({ ...prev, [groupId]: "" }));
+    // Close dialog and clear text after successful add
+    cancelAdding();
   }
 
-  // Delete a task from a group
   function deleteTask(groupId, taskId) {
     setGroups((prev) =>
       prev.map((g) =>
@@ -84,7 +96,6 @@ export default function App() {
     );
   }
 
-  // Toggle done
   function toggleDone(groupId, taskId) {
     setGroups((prev) =>
       prev.map((g) =>
@@ -100,9 +111,8 @@ export default function App() {
     );
   }
 
-  // Add a new group
   function addGroup() {
-    const name = prompt("New group name:");
+    const name = window.prompt("New group name:");
     if (!name) return;
     setGroups((prev) => [
       ...prev,
@@ -110,161 +120,136 @@ export default function App() {
     ]);
   }
 
-  // Delete a group
   function deleteGroup(groupId) {
     if (!window.confirm("Delete this group and all its tasks?")) return;
     setGroups((prev) => prev.filter((g) => g.id !== groupId));
   }
 
-  // Simple inline styles for clarity (replace with CSS file if you prefer)
-  const styles = {
-    container: {
-      maxWidth: 900,
-      margin: "24px auto",
-      fontFamily: "system-ui, Arial",
-      padding: 12,
-    },
-    header: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 12,
-    },
-    groupsGrid: {
-      display: "grid",
-      gap: 16,
-      gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-    },
-    card: {
-      background: "#fff",
-      padding: 12,
-      borderRadius: 8,
-      boxShadow: "0 6px 18px rgba(0,0,0,0.06)",
-    },
-    groupHeader: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 8,
-    },
-    taskItem: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      padding: "6px 0",
-      borderBottom: "1px solid rgba(0,0,0,0.04)",
-    },
-    controls: { display: "flex", gap: 8, alignItems: "center" },
-    input: {
-      flex: 1,
-      padding: "6px 8px",
-      borderRadius: 6,
-      border: "1px solid #ddd",
-    },
-    smallBtn: {
-      padding: "6px 8px",
-      borderRadius: 6,
-      border: "1px solid #ccc",
-      cursor: "pointer",
-      background: "white",
-    },
-    doneText: { textDecoration: "line-through", color: "#666" },
+  // Helper to open the dialog
+  const startAdding = (groupId) => {
+    setGroupToAddTaskId(groupId);
+    setNewTaskText(""); // Always clear text when opening
+  };
+  
+  // Helper to close the dialog
+  const cancelAdding = () => {
+    setGroupToAddTaskId(null);
+    setNewTaskText("");
   };
 
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <h1 style={{ margin: 0 }}>TodoList — Groups</h1>
-        <div>
-          <button style={styles.smallBtn} onClick={addGroup}>
-            Add Group
-          </button>
-        </div>
+    <div className="app-container">
+      <div className="app-header">
+        <h1>Abdu's Task List</h1>
+        <button className="btn btn-primary" onClick={addGroup}>
+          + Add New Board
+        </button>
       </div>
 
       {groups.length === 0 ? (
-        <p>No groups yet — add one to get started.</p>
+        <p className="empty-state-message">No task boards yet — add one to get started!</p>
       ) : (
-        <div style={styles.groupsGrid}>
+        <div className="groups-grid">
           {groups.map((group) => (
-            <div key={group.id} style={styles.card}>
-              <div style={styles.groupHeader}>
-                <strong>{group.name}</strong>
-                <div style={styles.controls}>
+            <div key={group.id} className="card group-card">
+              <div className="group-header">
+                <h2>{group.name}</h2>
+                <div className="controls">
                   <button
                     title="Delete group"
-                    style={styles.smallBtn}
+                    className="btn btn-delete-group"
                     onClick={() => deleteGroup(group.id)}
                   >
-                    Delete
+                    ×
                   </button>
                 </div>
               </div>
 
-              <div>
+              <div className="task-list-section">
                 {group.tasks.length === 0 ? (
-                  <p style={{ margin: "6px 0 12px 0", color: "#666" }}>
-                    No tasks — add one below.
-                  </p>
+                  <p className="empty-group-message">No tasks here yet.</p>
                 ) : (
-                  <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                  <ul className="task-list">
                     {group.tasks.map((task) => (
-                      <li key={task.id} style={styles.taskItem}>
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 8,
-                          }}
-                        >
+                      <li key={task.id} className="task-item">
+                        <label className="checkbox-container">
                           <input
                             type="checkbox"
                             checked={task.done}
                             onChange={() => toggleDone(group.id, task.id)}
                           />
-                          <span style={task.done ? styles.doneText : {}}>
+                          <span className="checkmark"></span>
+                          <span className={`task-text ${task.done ? 'done-text' : ''}`}> 
                             {task.text}
                           </span>
-                        </div>
-                        <div>
-                          <button
-                            title="Delete task"
-                            style={styles.smallBtn}
-                            onClick={() => deleteTask(group.id, task.id)}
-                          >
-                            ✕
-                          </button>
-                        </div>
+                        </label>
+                        <button
+                          title="Delete task"
+                          className="btn btn-delete-task"
+                          onClick={() => deleteTask(group.id, task.id)}
+                        >
+                          ✕
+                        </button>
                       </li>
                     ))}
                   </ul>
                 )}
               </div>
 
-              <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
-                <input
-                  placeholder={`Add task to "${group.name}"`}
-                  value={newTaskText[group.id] || ""}
-                  onChange={(e) =>
-                    setNewTaskText((prev) => ({
-                      ...prev,
-                      [group.id]: e.target.value,
-                    }))
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") addTask(group.id);
-                  }}
-                  style={styles.input}
-                />
+              {/* Only the "Add New Task" button is visible inside the card */}
+              <div className="add-task-placeholder">
                 <button
-                  style={styles.smallBtn}
-                  onClick={() => addTask(group.id)}
+                  className="btn btn-add-placeholder"
+                  onClick={() => startAdding(group.id)}
                 >
-                  Add
+                  + Add New Task
                 </button>
               </div>
             </div>
           ))}
+        </div>
+      )}
+      
+      {/* 2. RENDER THE DIALOG MODAL CONDITIONALLY */}
+      {groupToAddTaskId && currentGroup && (
+        <div className="dialog-backdrop" onClick={cancelAdding}>
+          <div className="dialog-content" onClick={e => e.stopPropagation()}>
+            <div className="dialog-header">
+              <h2>Add Task to "{currentGroup.name}"</h2>
+              <button className="btn btn-cancel-task" onClick={cancelAdding}>✕</button>
+            </div>
+            
+            <div className="dialog-body">
+              <input
+                ref={inputRef} // Apply ref for auto-focus
+                type="text"
+                placeholder="Enter your task description..."
+                value={newTaskText}
+                onChange={(e) => setNewTaskText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") addTask();
+                  if (e.key === "Escape") cancelAdding();
+                }}
+                className="task-input-dialog"
+              />
+            </div>
+
+            <div className="dialog-footer">
+              <button
+                className="btn btn-primary"
+                onClick={addTask}
+                disabled={!newTaskText.trim()}
+              >
+                Add Task
+              </button>
+              <button
+                className="btn btn-secondary"
+                onClick={cancelAdding}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

@@ -1,9 +1,462 @@
-.head {
-  text-align: center;
-  width: 100%; 
-  margin: 0 auto; 
+/* App.css - Clean and Modern Design (Updated Indigo/Teal Palette) */
+
+/* --- 1. Variables and Global Reset --- */
+:root {
+  /* Color Palette (Updated for a vibrant, modern look - Indigo/Cyan focus) */
+  --color-primary: #7c3aed; /* Deep Indigo for main action */
+  --color-primary-dark: #6d28d9; /* Darker Indigo on hover */
+  --color-success: #06b6d4; /* Vibrant Cyan/Teal for completion */
+  --color-danger: #f43f5e; /* Rose Red for danger */
+  --color-text: #1f2937; /* Dark Gray for main text */
+  --color-subtle-text: #94a3b8; /* Cooler, lighter gray for subtle text */
+  --color-background: #f4f4f5; /* Off-white page background */
+  --color-card-bg: #ffffff; /* Pure white Card Background */
+  --color-border: #e5e7eb; /* Subtle Border */
+  --color-light-bg: #f3f4f6; /* Very light background for buttons/hover */
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  
+  /* Shadows - Modern lift effect */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
+  --shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
-.line{
-    margin-left: 550px;
-    margin-right:550px ;
+
+* {
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-background);
+}
+
+/* --- 2. Global Layout and Header --- */
+
+.app-container {
+  max-width: 1100px;
+  margin: var(--space-lg) auto;
+  padding: var(--space-md);
+  color: var(--color-text);
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-lg);
+  flex-wrap: wrap; 
+  gap: var(--space-md); 
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 2.25rem; 
+  font-weight: 800; /* Extra bold title */
+  color: var(--color-text);
+}
+
+/* --- 3. Buttons --- */
+
+.btn {
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95em;
+  line-height: 1;
+  transition: all 0.2s ease;
+  white-space: nowrap; 
+  box-shadow: var(--shadow-sm);
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Primary Button (Add Group, Add Task) */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-card-bg);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-dark);
+}
+
+.btn-primary:disabled {
+  background-color: var(--color-border);
+  color: var(--color-subtle-text);
+  cursor: not-allowed;
+  opacity: 0.8;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Secondary Button (Cancel in Dialog) */
+.btn-secondary {
+    background-color: var(--color-light-bg);
+    color: var(--color-subtle-text);
+    border: 1px solid var(--color-border);
+    box-shadow: none;
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-border);
+    color: var(--color-text);
+}
+
+/* Delete Group Button (Circular) */
+.btn-delete-group {
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-subtle-text);
+  padding: 4px 8px; 
+  font-size: 1.1em; 
+  height: 30px;
+  width: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%; 
+  box-shadow: none;
+}
+
+.btn-delete-group:hover {
+  background-color: var(--color-danger);
+  color: white;
+  border-color: var(--color-danger);
+  transform: rotate(5deg); /* Subtle playful rotation */
+  box-shadow: var(--shadow-sm);
+}
+
+/* Delete Task Button (Inline) */
+.btn-delete-task {
+  background: none;
+  border: none;
+  color: var(--color-subtle-text);
+  padding: 2px 6px;
+  font-size: 1.2em;
+  transition: color 0.2s ease;
+  box-shadow: none;
+  opacity: 0; /* Hidden by default */
+}
+
+/* --- 4. Group Grid and Cards --- */
+
+.groups-grid {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+}
+
+.card.group-card {
+  background: var(--color-card-bg);
+  padding: var(--space-lg); 
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md); 
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  display: flex;
+  flex-direction: column;
+}
+
+.card.group-card:hover {
+  transform: translateY(-5px); 
+  box-shadow: var(--shadow-lg);
+}
+
+.group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-border); 
+  padding-bottom: var(--space-sm);
+}
+
+.group-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.task-list-section {
+    min-height: 120px; /* Give lists a minimum height */
+    flex-grow: 1;
+}
+
+/* --- 5. Task List and Checkbox --- */
+
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px dashed var(--color-light-bg); 
+  transition: background-color 0.2s;
+}
+
+.task-item:hover {
+    background-color: var(--color-light-bg);
+    padding: var(--space-sm) var(--space-xs);
+    margin: 0 calc(-1 * var(--space-xs));
+    border-radius: var(--radius-sm);
+}
+
+.task-item:hover .btn-delete-task {
+    opacity: 1; /* Show delete button on hover */
+}
+
+.task-item:last-child {
+  border-bottom: none;
+}
+
+/* Custom Checkbox Styles */
+.checkbox-container {
+  display: flex;
+  position: relative;
+  align-items: center;
+  cursor: pointer;
+  font-size: 1em;
+  user-select: none;
+  flex-grow: 1; 
+  padding-left: 28px; 
+}
+
+.checkbox-container input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkmark {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  height: 20px;
+  width: 20px;
+  background-color: var(--color-border);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-border);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.checkbox-container input:checked ~ .checkmark {
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+.checkbox-container input:checked ~ .checkmark:after {
+  display: block;
+}
+
+.checkbox-container .checkmark:after {
+  left: 5px;
+  top: 1px;
+  width: 6px;
+  height: 12px;
+  border: solid white;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.task-text {
+  flex-grow: 1;
+  padding-left: var(--space-xs);
+  line-height: 1.4;
+  transition: color 0.3s ease;
+}
+
+.done-text {
+  text-decoration: line-through;
+  color: var(--color-subtle-text);
+  font-style: italic;
+}
+
+/* --- 6. Add Task Placeholder Button --- */
+
+.add-task-placeholder {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.btn-add-placeholder {
+  background: var(--color-light-bg);
+  color: var(--color-subtle-text);
+  padding: 8px 12px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.btn-add-placeholder:hover {
+  background: var(--color-border);
+  color: var(--color-text);
+  transform: translateY(0); 
+  box-shadow: none;
+}
+
+/* --- 7. Dialog/Modal Styles --- */
+
+.dialog-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4); 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; 
+    transition: opacity 0.2s ease;
+}
+
+.dialog-content {
+    background: var(--color-card-bg);
+    padding: var(--space-lg);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-modal);
+    width: 90%;
+    max-width: 450px;
+    animation: slideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.dialog-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.dialog-body {
+    margin-bottom: var(--space-lg);
+}
+
+.task-input-dialog {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 1em;
+    box-sizing: border-box; 
+    transition: all 0.2s ease;
+}
+
+.task-input-dialog:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15); /* Updated for Indigo */
+}
+
+.dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+}
+
+/* --- 8. Animations and Empty States --- */
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.empty-state-message {
+  text-align: center;
+  color: var(--color-subtle-text);
+  font-size: 1.1em;
+  padding: var(--space-lg) 0;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  margin-top: var(--space-md);
+  background: var(--color-card-bg);
+}
+
+.empty-group-message {
+  color: var(--color-subtle-text);
+  text-align: center;
+  padding: var(--space-md) 0;
+  font-style: italic;
+}
+
+/* --- 9. Responsive Adjustments --- */
+@media (max-width: 768px) {
+  .app-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .app-header h1 {
+    font-size: 1.8em;
+  }
+  .app-container {
+    padding: var(--space-md);
+  }
+}
+
+@media (max-width: 480px) {
+    .app-header h1 {
+        font-size: 1.5em;
+    }
+    .dialog-content {
+        width: 95%;
+        padding: var(--space-md);
+    }
+    .dialog-footer {
+        flex-direction: column-reverse; 
+    }
+    .btn {
+        width: 100%;
+        margin-top: 5px;
+    }
 }
